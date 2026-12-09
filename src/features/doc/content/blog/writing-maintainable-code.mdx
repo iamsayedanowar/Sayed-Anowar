@@ -1,0 +1,238 @@
+---
+title: "Writing maintainable code: principles I follow as a developer"
+description: "Core engineering principles, design patterns, and conventions for authoring readable, resilient, and maintainable software that scales with your team."
+image: "/blog-img/writing-maintainable-code.webp"
+createdAt: 2026-12-25
+updatedAt: 2026-12-25
+---
+
+Early in my journey as a software developer, I measured productivity by how many lines of code I shipped or how clever my algorithmic abstractions appeared. Over time, after debugging production incidents at odd hours and onboarding teammates into complex codebases, my perspective shifted completely.
+
+Code is read at least ten times more frequently than it is written. Writing maintainable code is an exercise in empathy for your future self and your teammates. Here are the core engineering principles and habits I follow to keep software resilient, readable, and joyful to work on.
+
+## Prioritizing readability over brevity
+
+One of the most dangerous traps in modern software engineering is equating brevity with elegance. Chaining complex one-liners with dense ternary operators might feel satisfying in the moment, but it drastically increases the cognitive overhead required to understand and debug the code later.
+
+<Callout title="The cognitive load test">
+  When evaluating a function, ask yourself: Can a developer who has never seen
+  this file understand its purpose, inputs, and edge cases in under two minutes
+  without tracing five external files?
+</Callout>
+
+### Use guard clauses and return early
+
+Deeply nested conditional blocks are notoriously difficult to track mentally. By validating preconditions and exiting early with guard clauses, you keep the main execution path clean and unindented:
+
+```ts title="services/order-service.ts"
+// Difficult to parse: deeply nested branching
+export function processOrderNested(order: Order, user: User): ProcessResult {
+  if (user.isActive) {
+    if (order.items.length > 0) {
+      if (order.paymentMethod.isValid) {
+        return executePayment(order, user);
+      } else {
+        return { success: false, reason: "Invalid payment method" };
+      }
+    } else {
+      return { success: false, reason: "Order has no items" };
+    }
+  } else {
+    return { success: false, reason: "Inactive user account" };
+  }
+}
+
+// Clean and maintainable: guard clauses with linear execution
+export function processOrder(order: Order, user: User): ProcessResult {
+  if (!user.isActive) {
+    return { success: false, reason: "Inactive user account" };
+  }
+
+  if (order.items.length === 0) {
+    return { success: false, reason: "Order has no items" };
+  }
+
+  if (!order.paymentMethod.isValid) {
+    return { success: false, reason: "Invalid payment method" };
+  }
+
+  return executePayment(order, user);
+}
+```
+
+---
+
+## Parse, don't validate: enforcing type safety at the boundary
+
+A common source of bugs in JavaScript and TypeScript applications is treating untyped data as trusted once it enters your system. When you validate data using ad-hoc `if` checks scattered throughout internal layers, you create brittle code.
+
+Instead, enforce the **"Parse, don't validate"** principle: validate unknown inputs at the system boundary (API requests, file uploads, environment variables) and convert them into strongly typed models before passing them to core domain functions.
+
+```ts title="schemas/user.ts"
+import { z } from "zod";
+
+// Define boundary contract
+export const CreateUserSchema = z.object({
+  email: z.string().email(),
+  fullName: z.string().min(2).max(100),
+  role: z.enum(["admin", "editor", "viewer"]).default("viewer"),
+  sendWelcomeEmail: z.boolean().default(true),
+});
+
+export type CreateUserInput = z.infer<typeof CreateUserSchema>;
+
+// Handler at the boundary
+export async function handleCreateUserRequest(rawBody: unknown) {
+  const parseResult = CreateUserSchema.safeParse(rawBody);
+
+  if (!parseResult.success) {
+    return {
+      status: 400,
+      errors: parseResult.error.flatten().fieldErrors,
+    };
+  }
+
+  // From here onward, userData is guaranteed to be valid and type-safe
+  const userData = parseResult.data;
+  return await createUser(userData);
+}
+```
+
+By guaranteeing data validity at the edge, downstream business logic can focus entirely on workflows rather than defensive type checks.
+
+---
+
+## The single responsibility principle in modern components
+
+In component-driven UI development with React and Next.js, components frequently bloat into multi-hundred-line monsters that fetch data, transform schemas, manage multiple modal states, and render complex styling.
+
+Decomposing components according to single responsibility keeps them modular and easy to test:
+
+```tsx title="components/UserProfileCard.tsx"
+// Separate data fetching, business logic, and presentation
+
+interface UserProfilePresentationProps {
+  displayName: string;
+  avatarUrl: string;
+  role: string;
+  onEdit: () => void;
+}
+
+// Pure presentation component: easily tested with mock props
+export function UserProfilePresentation({
+  displayName,
+  avatarUrl,
+  role,
+  onEdit,
+}: UserProfilePresentationProps) {
+  return (
+    <div className="flex items-center gap-4 rounded-xl border p-4">
+      <img
+        src={avatarUrl}
+        alt={displayName}
+        className="size-12 rounded-full object-cover"
+      />
+      <div className="flex-1">
+        <h3 className="font-semibold">{displayName}</h3>
+        <p className="text-sm text-muted-foreground">{role}</p>
+      </div>
+      <button
+        onClick={onEdit}
+        className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
+      >
+        Edit profile
+      </button>
+    </div>
+  );
+}
+```
+
+When business logic or data fetching changes, the visual rendering is untouched. When the UI is redesigned, no business logic risks breaking.
+
+---
+
+## Write comments that explain why, not what
+
+Clean code should largely be self-documenting regarding _what_ it does through descriptive naming and explicit structure. Comments should be reserved to explain _why_ an unusual decision was made, what trade-offs were accepted, or what external constraint dictated the solution.
+
+```ts title="utils/sanitize.ts"
+// Bad: repeats the obvious code implementation
+// This function trims the string and replaces double quotes with single quotes
+export function cleanString(input: string): string {
+  return input.trim().replace(/"/g, "'");
+}
+
+// Good: explains the context, rationale, and external system dependency
+// Upstream legacy billing gateway crashes if invoice descriptions contain double quotes.
+// We normalize to single quotes before hashing the request payload (ref: JIRA-4291).
+export function sanitizeInvoiceDescription(description: string): string {
+  return description.trim().replace(/"/g, "'");
+}
+```
+
+---
+
+## Designing resilient abstractions
+
+Premature abstraction is one of the most expensive forms of technical debt. Developers often introduce intricate inheritance hierarchies or generic interfaces anticipating hypothetical future requirements that never materialize.
+
+<Steps>
+
+<Step>Start concrete and duplicate once</Step>
+
+Write the concrete implementation first. Don't build an abstract factory or strategy pattern for a single use case. Duplicate code is cheaper than the wrong abstraction.
+
+<Step>Extract abstractions only when patterns repeat three times</Step>
+
+Follow the Rule of Three. Once you notice three distinct callers duplicating
+identical behavior with the exact same domain constraints, extract a clean
+shared abstraction.
+
+<Step>Favor composition over inheritance</Step>
+
+Compose small, interchangeable functions and hooks rather than extending class hierarchies. Composition provides flexibility without locking consumers into rigid parent behaviors.
+
+</Steps>
+
+---
+
+## Practical testing: testing behavior, not implementation details
+
+Maintainable code requires a safety net that empowers you to refactor without fear. However, tests that assert internal private variables or mock every single dependency create brittle test suites that break every time you adjust an implementation detail.
+
+Focus your automated testing on **behavior and contracts**:
+
+- Test the inputs and outputs of domain functions.
+- Test user interactions and accessible DOM outputs in UI components using Vitest and Testing Library.
+- Reserve end-to-end (E2E) tests for critical user journeys: authentication, checkout, and data creation.
+
+```ts title="services/pricing.test.ts"
+import { describe, expect, it } from "vitest";
+import { calculateDiscountedTotal } from "./pricing";
+
+describe("calculateDiscountedTotal", () => {
+  it("applies a 10 percent discount for tier-one members", () => {
+    const total = calculateDiscountedTotal({
+      subtotal: 100,
+      tier: "tier_one",
+      couponCode: null,
+    });
+
+    expect(total).toBe(90);
+  });
+
+  it("ensures discounts never produce negative totals", () => {
+    const total = calculateDiscountedTotal({
+      subtotal: 15,
+      tier: "tier_three",
+      couponCode: "SUPER50",
+    });
+
+    expect(total).toBe(0);
+  });
+});
+```
+
+## Summary
+
+Writing maintainable code is not about perfectionism or dogmatic adherence to textbook rules. It is about creating sustainable systems that your team can confidently extend, refactor, and operate over years. Strive for clarity, respect cognitive boundaries, validate strictly at the edges, and leave the codebase cleaner than you found it.

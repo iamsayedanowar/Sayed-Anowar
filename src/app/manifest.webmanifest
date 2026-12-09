@@ -1,0 +1,23 @@
+{
+  "short_name": "Sayed Anowar",
+  "name": "Sayed Anowar",
+  "description": "Full-stack developer and computer science student.",
+  "icons": [
+    {
+      "src": "/avatar/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/avatar/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "id": "/?utm_source=pwa",
+  "start_url": "/?utm_source=pwa",
+  "display": "standalone",
+  "scope": "/"
+}
