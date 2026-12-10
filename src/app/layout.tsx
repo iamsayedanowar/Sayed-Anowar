@@ -48,16 +48,32 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logo/icon-tight.svg",
+        url: "/favicon/icon-light.svg",
         type: "image/svg+xml",
         sizes: "any",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/favicon/icon-dark.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+        media: "(prefers-color-scheme: dark)",
       },
     ],
-    apple: {
-      url: "/avatar/apple-touch-icon.png",
-      type: "image/png",
-      sizes: "180x180",
-    },
+    apple: [
+      {
+        url: "/favicon/apple-light/apple-touch-icon.png",
+        type: "image/png",
+        sizes: "180x180",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/favicon/apple-dark/apple-touch-icon.png",
+        type: "image/png",
+        sizes: "180x180",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
   },
 };
 
