@@ -2,24 +2,7 @@
   "name": "sayed-anowar",
   "version": "0.1.0",
   "description": "A pixel-perfect dev portfolio and blog.",
-  "homepage": "https://sayedanowar.vercel.app",
   "license": "MIT",
-  "author": {
-    "name": "Sayed Anowar",
-    "email": "sayedanowar.dev@gmail.com",
-    "url": "https://github.com/iamsayedanowar"
-  },
-  "contributors": [
-    {
-      "name": "Sayed Anowar",
-      "email": "sayedanowar.dev@gmail.com",
-      "url": "https://github.com/iamsayedanowar"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/iamsayedanowar/portfolio.git"
-  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
