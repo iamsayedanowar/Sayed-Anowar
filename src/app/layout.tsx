@@ -38,6 +38,9 @@ export const metadata: Metadata = {
     },
   ],
   creator: USER.displayName,
+  verification: {
+    google: "dL6mqjgOHm87LisJcjGMkNvqLERuFSGuAESE4SMOKwU",
+  },
   openGraph: SITE_OPEN_GRAPH,
   twitter: {
     card: "summary_large_image",
