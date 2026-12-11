@@ -38,9 +38,7 @@ export function EducationItem({ item }: { item: Education }) {
           )}
         >
           <div className="relative z-1 mb-1 flex items-start gap-3 text-base">
-            <IconTile>
-              <GraduationCapIcon />
-            </IconTile>
+            <IconTile>{item.icon ?? <GraduationCapIcon />}</IconTile>
 
             <h3 className="flex-1 font-medium text-balance">{item.school}</h3>
 

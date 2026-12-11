@@ -1,3 +1,9 @@
+import {
+  GraduationCapIcon,
+  SchoolIcon,
+  UniversityIcon,
+} from "lucide-react";
+
 import type { Education } from "@/features/portfolio/types/education";
 
 export const EDUCATION: Education[] = [
@@ -6,6 +12,7 @@ export const EDUCATION: Education[] = [
     school: "Dumkal Institute of Engineering & Technology",
     degree: "Bachelor's degree",
     fieldOfStudy: "Computer Science",
+    icon: <GraduationCapIcon />,
     period: {
       start: "2024",
     },
@@ -17,6 +24,7 @@ export const EDUCATION: Education[] = [
     school: "Dumkal Polytechnic",
     degree: "Diploma in engineering",
     fieldOfStudy: "Computer Science",
+    icon: <UniversityIcon />,
     period: {
       start: "2021",
       end: "2024",
@@ -29,6 +37,7 @@ export const EDUCATION: Education[] = [
     school: "Nashipur High Madrasah",
     degree: "Higher Secondary",
     fieldOfStudy: "Arts",
+    icon: <SchoolIcon />,
     period: {
       start: "2019",
       end: "2021",
@@ -41,6 +50,7 @@ export const EDUCATION: Education[] = [
     school: "Chak Islampur S.C.M High School",
     degree: "Secondary Education",
     fieldOfStudy: "General Studies",
+    icon: <SchoolIcon />,
     period: {
       start: "2013",
       end: "2019",
