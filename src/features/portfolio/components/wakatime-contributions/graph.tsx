@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { WAKATIME_PROFILE_URL } from "@/config/site";
+import type { WakaTimeAllTime } from "@/features/portfolio/data/wakatime-contributions";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/registry/components/contribution-graph";
 import {
@@ -40,10 +41,13 @@ const WAKATIME_THEME = cn(
 
 export function WakaTimeContributionGraph({
   contributions,
+  allTime,
 }: {
   contributions: Promise<Activity[]>;
+  allTime: Promise<WakaTimeAllTime | null>;
 }) {
   const data = use(contributions);
+  const totalSummary = use(allTime);
 
   if (data.length === 0) {
     return null;
@@ -91,8 +95,17 @@ export function WakaTimeContributionGraph({
 
         <ContributionGraphFooter className="px-4 text-sm">
           <figcaption className="text-pretty text-muted-foreground tabular-nums">
-            Coding activity, {format(parseISO(data[0].date), "d MMM yyyy")} -{" "}
-            {format(parseISO(data[data.length - 1].date), "d MMM yyyy")}.
+            {totalSummary ? (
+              <>
+                Total: {totalSummary.text} coded since{" "}
+                {format(parseISO(totalSummary.startDate), "MMM d, yyyy")}.
+              </>
+            ) : (
+              <>
+                Coding activity, {format(parseISO(data[0].date), "d MMM yyyy")}{" "}
+                - {format(parseISO(data[data.length - 1].date), "d MMM yyyy")}.
+              </>
+            )}{" "}
             Source:{" "}
             <a
               href={WAKATIME_PROFILE_URL}

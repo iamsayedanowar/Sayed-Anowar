@@ -17,6 +17,21 @@ type WakaTimePublicDaysResponse = {
   };
 };
 
+export type WakaTimeAllTime = {
+  text: string;
+  startDate: string;
+};
+
+type WakaTimeAllTimeResponse = {
+  data?: {
+    text?: string;
+    total_seconds?: number;
+    range?: {
+      start_date?: string;
+    };
+  };
+};
+
 // WakaTime's public profile endpoint buckets daily seconds into 6 tiers for privacy.
 function getWakaTimeLevel(totalSeconds: number): number {
   if (totalSeconds <= 0) return 0;
@@ -63,5 +78,48 @@ export async function getWakaTimeContributions(): Promise<Activity[]> {
     return await getCachedWakaTimeContributions(WAKATIME_USER_ID);
   } catch {
     return [];
+  }
+}
+
+export const getCachedWakaTimeAllTime = unstable_cache(
+  async (): Promise<WakaTimeAllTime> => {
+    const apiKey = process.env.AYXPHTVCDGWX;
+    if (!apiKey) {
+      throw new Error("WakaTime API key is not configured");
+    }
+
+    const url = new URL(
+      "https://wakatime.com/api/v1/users/current/all_time_since_today",
+    );
+    url.searchParams.set("api_key", apiKey);
+
+    const res = await fetch(url.toString(), {
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`WakaTime all-time request failed: ${res.status}`);
+    }
+
+    const payload = (await res.json()) as WakaTimeAllTimeResponse;
+    const text = payload.data?.text;
+    const startDate = payload.data?.range?.start_date;
+
+    // Throw on missing fields so unstable_cache does not cache incomplete responses.
+    if (!text || !startDate) {
+      throw new Error("WakaTime all-time data is not ready");
+    }
+
+    return { text, startDate };
+  },
+  ["wakatime-all-time"],
+  { revalidate: 14400 },
+);
+
+export async function getWakaTimeAllTime(): Promise<WakaTimeAllTime | null> {
+  try {
+    return await getCachedWakaTimeAllTime();
+  } catch {
+    return null;
   }
 }

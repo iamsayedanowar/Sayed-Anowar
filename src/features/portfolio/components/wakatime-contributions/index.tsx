@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 
-import { getWakaTimeContributions } from "@/features/portfolio/data/wakatime-contributions";
+import {
+  getWakaTimeAllTime,
+  getWakaTimeContributions,
+} from "@/features/portfolio/data/wakatime-contributions";
 
 import { Panel } from "../panel";
 import {
@@ -10,13 +13,17 @@ import {
 
 export function WakaTimeContributions() {
   const contributions = getWakaTimeContributions();
+  const allTime = getWakaTimeAllTime();
 
   return (
     <Panel className="screen-line-top-none">
       <h2 className="sr-only">WakaTime coding activity</h2>
 
       <Suspense fallback={<WakaTimeContributionFallback />}>
-        <WakaTimeContributionGraph contributions={contributions} />
+        <WakaTimeContributionGraph
+          contributions={contributions}
+          allTime={allTime}
+        />
       </Suspense>
     </Panel>
   );
