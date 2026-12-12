@@ -72,8 +72,8 @@ describe("wakatime-contributions", () => {
     await expect(getWakaTimeContributions()).resolves.toEqual([]);
   });
 
-  it("fetches WakaTime all-time summary using AYXPHTVCDGWX", async () => {
-    vi.stubEnv("AYXPHTVCDGWX", "waka_tok_test");
+  it("fetches WakaTime all-time summary using WAKATIME_TOKEN", async () => {
+    vi.stubEnv("WAKATIME_TOKEN", "waka_tok_test");
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -106,12 +106,12 @@ describe("wakatime-contributions", () => {
   });
 
   it("returns null for all-time summary when API key is missing or fetch fails", async () => {
-    vi.stubEnv("AYXPHTVCDGWX", "");
+    vi.stubEnv("WAKATIME_TOKEN", "");
 
     const { getWakaTimeAllTime } = await import("./wakatime-contributions");
     await expect(getWakaTimeAllTime()).resolves.toBeNull();
 
-    vi.stubEnv("AYXPHTVCDGWX", "waka_tok_test");
+    vi.stubEnv("WAKATIME_TOKEN", "waka_tok_test");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("API timeout")));
 
     await expect(getWakaTimeAllTime()).resolves.toBeNull();
@@ -120,7 +120,7 @@ describe("wakatime-contributions", () => {
   });
 
   it("throws from cached all-time fetcher when response is incomplete", async () => {
-    vi.stubEnv("AYXPHTVCDGWX", "waka_tok_test");
+    vi.stubEnv("WAKATIME_TOKEN", "waka_tok_test");
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({

@@ -83,7 +83,7 @@ export async function getWakaTimeContributions(): Promise<Activity[]> {
 
 export const getCachedWakaTimeAllTime = unstable_cache(
   async (): Promise<WakaTimeAllTime> => {
-    const apiKey = process.env.AYXPHTVCDGWX;
+    const apiKey = process.env.WAKATIME_TOKEN;
     if (!apiKey) {
       throw new Error("WakaTime API key is not configured");
     }
