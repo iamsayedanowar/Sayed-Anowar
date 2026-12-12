@@ -27,7 +27,7 @@ const darkModeScript = String.raw`
 export const metadata: Metadata = {
   metadataBase: new URL(USER.website),
   title: {
-    template: `%s - ${USER.displayName}`,
+    template: `%s`,
     default: `${USER.displayName} - ${USER.jobTitle}`,
   },
   description: USER.bio,
