@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(USER.website),
   title: {
     template: `%s`,
-    default: `${USER.displayName} - ${USER.jobTitle}`,
+    default: `${USER.displayName} (@${USER.username}) - ${USER.jobTitle}`,
   },
   description: USER.bio,
   keywords: USER.keywords,

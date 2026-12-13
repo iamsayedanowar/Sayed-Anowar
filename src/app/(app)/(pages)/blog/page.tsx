@@ -13,14 +13,9 @@ import { PostSearchInput } from "@/features/blog/components/post-search-input";
 import { getBlogPosts } from "@/features/doc/data/documents";
 import { USER } from "@/features/portfolio/data/user";
 
-const title = "Blog";
-const description = "Stories, milestones, and things I learn along the way.";
-
-const ogImage = USER.ogImage;
-
 export const metadata: Metadata = {
-  title,
-  description,
+  title: `Blog - ${USER.displayName}`,
+  description: "Stories, milestones, and things I learn along the way.",
   alternates: {
     canonical: "/blog",
   },
@@ -28,17 +23,17 @@ export const metadata: Metadata = {
     url: "/blog",
     type: "website",
     images: {
-      url: ogImage,
+      url: USER.ogImage,
       width: 1200,
       height: 630,
-      alt: title,
+      alt: `Blog - ${USER.displayName}`,
     },
   },
   twitter: {
     card: "summary_large_image",
     site: X_HANDLE,
     creator: X_HANDLE,
-    images: [ogImage],
+    images: [USER.ogImage],
   },
 };
 
