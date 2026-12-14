@@ -152,7 +152,7 @@ export function SiteFooterCad() {
             <Field label="Typeface Mono">
               <a
                 className="link-underline"
-                href="https://fonts.google.com/specimen/JetBrains+Mono"
+                href="https://www.jetbrains.com/lp/mono"
                 target="_blank"
                 rel="noopener"
               >
